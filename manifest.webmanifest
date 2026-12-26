@@ -1,0 +1,24 @@
+{
+  "name": "我的台灣海港小鎮市長：2.5D 療癒模擬城市",
+  "short_name": "台灣海港小鎮",
+  "description": "純瀏覽器 2.5D 等角台灣海港模擬城市：鋪海岸公路、接水電、升級紅磚透天到夜市燈籠街、國小紅土操場、漁港燈塔，一鍵切換黃昏夕陽與深夜萬家燈火！",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1426",
+  "theme_color": "#13203d",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>我的台灣海港小鎮市長：2.5D 療癒模擬城市</title>
+  <meta name="description" content="純瀏覽器 2.5D 等角台灣海港模擬城市：紅磚透天、便利商店、夜市燈籠街、國小紅土操場、漁港燈塔與黃昏深夜點燈！" />
+  <meta name="theme-color" content="#13203d" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="./assets/icon-192.png" />
+  <link rel="apple-touch-icon" href="./assets/icon-192.png" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <canvas id="city-canvas" aria-label="2.5D 台灣海港小鎮模擬城市地圖"></canvas>
+
+  <!-- Floating Top Mayor HUD + Subbar Stack (guaranteed zero overlap!) -->
+  <div class="hud-stack">
+    <header class="hud-top">
+      <div class="hud-group brand-chip">
+        <img src="./assets/icon-192.png" alt="台灣海港小鎮圖示" />
+        <div>
+          <div class="town-title" id="town-title">星光海港小鎮</div>
+          <div class="mayor-rank" id="mayor-rank">🌱 漁村見習里長</div>
+        </div>
+      </div>
+
+      <div class="hud-group stats-strip">
+        <div class="stat-item" title="小鎮建設經費與每期稅收">
+          💰 <span id="stat-money">1,650</span> <span class="stat-sub" id="stat-tax">+28</span>
+        </div>
+        <div class="stat-item" title="小鎮總人口">👥 <span id="stat-pop">19</span></div>
+        <div class="stat-item" title="居民幸福度">😊 <span id="stat-hap">84%</span></div>
+        <div class="stat-item" id="stat-power-wrap" title="電力使用 / 總發電量">⚡ <span id="stat-power">8/22</span></div>
+        <div class="stat-item" id="stat-water-wrap" title="用水量 / 總供水量">💧 <span id="stat-water">7/22</span></div>
+      </div>
+
+      <div class="hud-group hud-actions-bar">
+        <button id="btn-light-day" class="hud-btn" data-light="day" type="button" title="晴朗白天">☀️</button>
+        <button id="btn-light-sunset" class="hud-btn active" data-light="sunset" type="button" title="黃昏夕陽魔幻時刻">🌇 夕陽</button>
+        <button id="btn-light-night" class="hud-btn" data-light="night" type="button" title="深夜萬家燈火">🌃 點燈</button>
+        <button id="btn-light-auto" class="hud-btn" type="button" title="自動日夜循環">🔄</button>
+        <button id="btn-speed" class="hud-btn active-sky" type="button" title="切換時間流速">⏩ 1x</button>
+        <button id="btn-overlay" class="hud-btn" type="button" title="檢視水電覆蓋與周邊魅力熱區">🔍 圖層</button>
+        <button id="btn-waves" class="hud-btn" type="button" title="開關海港微風浪聲">🌊</button>
+        <button id="btn-snap" class="hud-btn" type="button" title="拍下小鎮明信片 PNG">📸</button>
+        <button id="btn-menu" class="hud-btn" type="button" title="市長任務、升級圖鑑與重開小鎮">📋 任務</button>
+      </div>
+    </header>
+
+    <!-- Active Mission & Live Taiwan Resident Ticker -->
+    <div class="hud-subbar">
+      <div id="mission-pill" class="mission-pill" role="button" tabindex="0">
+        🎯 任務：🏫 蓋一座「國小紅土操場」 (+$260)
+      </div>
+      <div id="news-pill" class="news-pill">
+        🚕 小黃計程車沿著海岸公路載著旅人吹海風～
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Banner -->
+  <div id="toast-banner" class="toast-banner" hidden></div>
+
+  <!-- Floating Tile Inspector -->
+  <aside id="inspector-card" class="inspector-card" hidden>
+    <div class="insp-head">
+      <span id="insp-title" class="insp-title">紅磚古厝透天</span>
+      <span id="insp-lv" class="insp-lv">Lv.1</span>
+      <button id="btn-close-insp" class="hud-btn" type="button" style="padding:3px 7px;">✕</button>
+    </div>
+    <p id="insp-desc" class="insp-desc"></p>
+    <div id="insp-checks" class="insp-checks"></div>
+    <div id="insp-bar-wrap" hidden>
+      <div class="insp-bar-track"><div id="insp-bar-fill" class="insp-bar-fill" style="width:0%"></div></div>
+    </div>
+    <div id="insp-tip" class="insp-tip"></div>
+  </aside>
+
+  <!-- Right Floating Camera Controls -->
+  <div class="cam-controls">
+    <button id="btn-zoom-in" class="cam-btn" type="button" title="放大">＋</button>
+    <button id="btn-zoom-out" class="cam-btn" type="button" title="縮小">－</button>
+    <button id="btn-center" class="cam-btn" type="button" title="視角置中">🎯</button>
+  </div>
+
+  <!-- Bottom Floating Taiwan Build Palette -->
+  <div class="build-dock-wrap">
+    <div id="tool-tip" class="tool-tip-banner">🔍 點擊建築查看升級條件，或拖曳移動視角；選下方建築即可在島上建設！</div>
+    <nav id="build-dock" class="build-dock" aria-label="台灣小鎮建築工具列"></nav>
+  </div>
+
+  <!-- Mayor Missions & Upgrade Guide Modal -->
+  <div id="menu-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="menu-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="menu-title">📋 市長任務、台灣建築升級圖鑑與管理</h2>
+        <button id="btn-close-menu" class="hud-btn" type="button">✕ 關閉</button>
+      </div>
+
+      <h3 style="margin:0 0 8px; font-size:0.92rem; color:#fde68a;">🏆 小鎮發展任務（完成自動領補助金！）</h3>
+      <div id="mission-list" class="mission-list"></div>
+
+      <h3 style="margin:0 0 8px; font-size:0.92rem; color:#7dd3fc;">🏗️ 台灣味三階自動升級路線（接通道路＋水電＋提升周邊魅力）</h3>
+      <div class="tier-guide">
+        <div class="tier-row"><strong>🏘️ 住宅劃區</strong>：Lv.1 紅磚古厝透天 ➔ Lv.2 台式騎樓公寓（白鐵水塔）➔ Lv.3 海景精品大樓</div>
+        <div class="tier-row"><strong>🏪 商圈美食</strong>：Lv.1 珍珠奶茶攤 ➔ Lv.2 24H 便利商店 ➔ Lv.3 夜市燈籠美食街</div>
+        <div class="tier-row"><strong>⚓ 港灣產業</strong>：Lv.1 漁港魚貨倉庫 ➔ Lv.2 觀光漁市製冰廠 ➔ Lv.3 港灣文創貨櫃市集</div>
+        <div class="tier-row"><strong>✨ 升級秘訣</strong>：在住宅或商圈附近蓋「🏫 國小紅土操場」「🏮 榕樹廟埕」「🗼 漁港燈塔」或「🚄 台灣高鐵站」，周邊魅力破表就會自動蓋出 24H 超商與夜市燈籠街！</div>
+      </div>
+
+      <div class="modal-actions">
+        <button id="btn-mute" class="hud-btn" type="button">🔊 建築音效：開</button>
+        <button id="btn-reset-starter" class="hud-btn" type="button">⛵ 重開「海港初心漁村」</button>
+        <button id="btn-new-blank" class="hud-btn" type="button">🏝️ 開一張「全新無人小島」</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
