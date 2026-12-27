@@ -1,4 +1,4 @@
-const CACHE_NAME = 'tw-harbor-city-v2';
+const CACHE_NAME = 'tw-harbor-city-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -28,7 +28,6 @@ self.addEventListener('activate', (event) => {
   );
 });
 
-// Network-first so updates on GitHub Pages appear immediately, falling back to cache offline
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
